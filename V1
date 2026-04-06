@@ -1,0 +1,172 @@
+--// LOADING SCREEN (CLEAN)
+local loadGui = Instance.new("ScreenGui", game.CoreGui)
+
+local frame = Instance.new("Frame", loadGui)
+frame.Size = UDim2.new(0,400,0,140)
+frame.Position = UDim2.new(0.5,-200,0.5,-70)
+frame.BackgroundColor3 = Color3.fromRGB(15,15,18)
+frame.BorderSizePixel = 0
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,16)
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(60,60,65)
+stroke.Thickness = 1
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,60)
+title.Text = "Depth OG Script"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(0,191,255) -- softer gold
+title.BackgroundTransparency = 1
+
+local barBG = Instance.new("Frame", frame)
+barBG.Size = UDim2.new(0.8,0,0,8)
+barBG.Position = UDim2.new(0.1,0,0.65,0)
+barBG.BackgroundColor3 = Color3.fromRGB(30,30,35)
+Instance.new("UICorner", barBG).CornerRadius = UDim.new(1,0)
+
+local bar = Instance.new("Frame", barBG)
+bar.Size = UDim2.new(0,0,1,0)
+bar.BackgroundColor3 = Color3.fromRGB(0,191,255)
+Instance.new("UICorner", bar).CornerRadius = UDim.new(1,0)
+
+-- Smooth fill
+for i = 1,100 do
+    bar.Size = UDim2.new(i/100,0,1,0)
+    task.wait(0.08)
+end
+
+loadGui:Destroy()
+
+--// MAIN UI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,320,0,170)
+main.Position = UDim2.new(0.5,-160,0.5,-85)
+main.BackgroundColor3 = Color3.fromRGB(15,15,18)
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,16)
+
+local stroke2 = Instance.new("UIStroke", main)
+stroke2.Color = Color3.fromRGB(60,60,65)
+
+-- Title
+local title2 = Instance.new("TextLabel", main)
+title2.Size = UDim2.new(1,0,0,45)
+title2.Text = "Depth OG Script"
+title2.Font = Enum.Font.GothamBold
+title2.TextSize = 20
+title2.TextColor3 = Color3.fromRGB(0,191,255)
+title2.BackgroundTransparency = 1
+
+-- Collapse
+local collapse = Instance.new("TextButton", main)
+collapse.Size = UDim2.new(0,26,0,26)
+collapse.Position = UDim2.new(1,-36,0,10)
+collapse.Text = "-"
+collapse.Font = Enum.Font.GothamBold
+collapse.TextSize = 16
+collapse.BackgroundColor3 = Color3.fromRGB(25,25,30)
+collapse.TextColor3 = Color3.fromRGB(200,200,200)
+Instance.new("UICorner", collapse).CornerRadius = UDim.new(1,0)
+
+local content = Instance.new("Frame", main)
+content.Size = UDim2.new(1,0,1,-45)
+content.Position = UDim2.new(0,0,0,45)
+content.BackgroundTransparency = 1
+
+local open = true
+collapse.MouseButton1Click:Connect(function()
+    open = not open
+    content.Visible = open
+    main.Size = open and UDim2.new(0,320,0,170) or UDim2.new(0,320,0,50)
+    collapse.Text = open and "-" or "+"
+end)
+
+-- Toggle Container
+local holder = Instance.new("Frame", content)
+holder.Size = UDim2.new(1,-20,0,50)
+holder.Position = UDim2.new(0,10,0,10)
+holder.BackgroundColor3 = Color3.fromRGB(20,20,24)
+Instance.new("UICorner", holder).CornerRadius = UDim.new(0,12)
+
+local stroke3 = Instance.new("UIStroke", holder)
+stroke3.Color = Color3.fromRGB(50,50,55)
+
+local label = Instance.new("TextLabel", holder)
+label.Size = UDim2.new(0.6,0,1,0)
+label.Text = "OG Mode"
+label.Font = Enum.Font.Gotham
+label.TextSize = 16
+label.TextColor3 = Color3.fromRGB(220,220,220)
+label.BackgroundTransparency = 1
+
+-- Toggle Switch
+local toggleBG = Instance.new("Frame", holder)
+toggleBG.Size = UDim2.new(0,48,0,22)
+toggleBG.Position = UDim2.new(1,-58,0.5,-11)
+toggleBG.BackgroundColor3 = Color3.fromRGB(50,50,55)
+Instance.new("UICorner", toggleBG).CornerRadius = UDim.new(1,0)
+
+local knob = Instance.new("Frame", toggleBG)
+knob.Size = UDim2.new(0,22,0,22)
+knob.BackgroundColor3 = Color3.fromRGB(180,180,180)
+Instance.new("UICorner", knob).CornerRadius = UDim.new(1,0)
+
+local click = Instance.new("TextButton", toggleBG)
+click.Size = UDim2.new(1,0,1,0)
+click.BackgroundTransparency = 1
+click.Text = ""
+
+-- LOGIC
+local enabled = false
+local saved = {}
+
+local function updateUI()
+    if enabled then
+        knob:TweenPosition(UDim2.new(1,-22,0,0),"Out","Sine",0.15,true)
+        toggleBG.BackgroundColor3 = Color3.fromRGB(0,191,255)
+        knob.BackgroundColor3 = Color3.fromRGB(20,20,20)
+    else
+        knob:TweenPosition(UDim2.new(0,0,0,0),"Out","Sine",0.15,true)
+        toggleBG.BackgroundColor3 = Color3.fromRGB(50,50,55)
+        knob.BackgroundColor3 = Color3.fromRGB(180,180,180)
+    end
+end
+
+local function apply()
+    for _,v in pairs(game:GetDescendants()) do
+        if v:IsA("TextLabel") then
+            if enabled then
+                if v.Text == "Secret" then
+                    saved[v] = "Secret"
+                    v.Text = "OG"
+                    v.TextColor3 = Color3.fromRGB(0,191,255)
+                end
+            else
+                if saved[v] then
+                    v.Text = saved[v]
+                    v.TextColor3 = Color3.fromRGB(255,255,255)
+                    saved[v] = nil
+                end
+            end
+        end
+    end
+end
+
+click.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    updateUI()
+    apply()
+end)
+
+game.DescendantAdded:Connect(function(v)
+    if enabled and v:IsA("TextLabel") and v.Text == "Secret" then
+        saved[v] = "Secret"
+        v.Text = "OG"
+        v.TextColor3 = Color3.fromRGB(0,191,255)
+    end
+end)
